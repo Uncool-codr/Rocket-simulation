@@ -1,0 +1,66 @@
+import time
+
+planet = input("What planet do you want to reach? ")
+distance = float(input("How far is that from earth? "))
+mode = "powered"
+man_unmanned = input("Is your rocket manned or unmanned? ").lower()
+if man_unmanned == "manned":
+    manned = "manned" 
+else:
+    manned = "unmanned"
+air_density = 1.225
+q = 0 
+g_force = 0
+altitude = 1
+velocity = 1
+dt = 1
+thrust = float(input("Enter thrust level "))
+Isp = float(input("Enter specific inpule (Isp) "))
+gravity = 9.81
+fuel_mass = float(input("Enter fuel mass "))
+dry_mass = float(input("Enter dry mass "))
+
+while True:
+    if mode == "powered":
+        fuel_burn = thrust / (Isp * gravity) * dt
+        gross_mass = fuel_mass + dry_mass
+        acceleration = (thrust / gross_mass) - gravity
+        velocity = velocity + acceleration * dt
+        altitude = altitude + velocity *dt
+        weight = gross_mass * gravity
+        g_force = acceleration / gravity
+        fuel_mass = fuel_mass - fuel_burn
+        q = 0.5 * air_density * velocity**2 
+        if altitude >= distance:
+            print("You've reached",planet)
+            break 
+        if manned == "manned" and q >= 70:
+            print("Crew injured from max Q")
+            break
+        elif manned == "unmanned" and q >= 200:
+            print("Ship destroyed due to max Q")
+            break 
+        if altitude >= 25:
+            air_density = 0
+        if manned == "manned" and g_force >= 4:
+            print("The crew is injured!")
+            break
+        elif manned == "unmanned" and g_force >= 9:
+            print("You're rocket ripped itself apart!")
+            break 
+        if fuel_mass <= 0:
+            print("Out of fuel rocket drifting in space.")
+            mode = "coast"
+        print(fuel_mass,"Fuel",weight,"Weight",acceleration,"Acceleration",velocity,"Velocity",altitude,"Altitude",g_force,"G force")
+        time.sleep(1) 
+    else: 
+        if altitude >= distance:
+            print("You've reached",planet)
+            break
+        thrust = 0 
+        velocity = velocity 
+        altitude = altitude + velocity *dt 
+        dt = 1
+        print(velocity,"Velocity",altitude,"Altitude")
+        time.sleep(1)
+input("Game ended I hope you enjoyed it :)") 
